@@ -27,8 +27,10 @@
       --text-primary: rgba(255, 255, 255, 0.94);
       --text-secondary: rgba(255, 255, 255, 0.64);
       --text-tertiary: rgba(255, 255, 255, 0.42);
-      --safe-top: max(env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px), var(--tg-content-safe-area-inset-top, 0px));
-      --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px));
+      --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+      --safe-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+      --safe-left: calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+      --safe-right: calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
       --app-height: var(--tg-viewport-stable-height, 100dvh);
     }
 
@@ -264,7 +266,7 @@
       max-width: 440px;
       height: var(--app-height);
       margin: 0 auto;
-      padding: calc(16px + var(--safe-top)) clamp(12px, 4vw, 16px) calc(28px + var(--safe-bottom));
+      padding: calc(16px + var(--safe-top)) calc(clamp(12px, 4vw, 16px) + var(--safe-right)) calc(28px + var(--safe-bottom)) calc(clamp(12px, 4vw, 16px) + var(--safe-left));
       display: flex;
       flex-direction: column;
       overflow-y: auto;
@@ -272,6 +274,10 @@
       overscroll-behavior: none;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
+    }
+
+    body.is-tg-fullscreen .app-shell {
+      padding-top: calc(10px + var(--safe-top));
     }
 
     .screen {
@@ -808,10 +814,14 @@
       max-width: 440px;
       height: var(--app-height);
       margin: 0 auto;
-      padding: calc(14px + var(--safe-top)) clamp(12px, 4vw, 16px) 0;
+      padding: calc(14px + var(--safe-top)) calc(clamp(12px, 4vw, 16px) + var(--safe-right)) 0 calc(clamp(12px, 4vw, 16px) + var(--safe-left));
       display: flex;
       flex-direction: column;
       overflow: hidden;
+    }
+
+    body.is-tg-fullscreen .fullscreen-inner {
+      padding-top: calc(8px + var(--safe-top));
     }
 
     .fullscreen-scroll {
@@ -1173,23 +1183,31 @@
           </div>
 
           <!-- Block 2: Relationship Duration Capsule + Upgrades Button -->
-          <div class="mt-4 flex items-center justify-center gap-2 flex-wrap pr-10">
-            <button id="btn-open-upgrades" type="button" class="glass-pill px-3.5 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-medium text-white/95 active:scale-95 transition">
-              <svg class="w-3.5 h-3.5 text-[#f5d38c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <div class="mt-4 flex items-center justify-center gap-1.5 flex-wrap px-10">
+            <button id="btn-open-upgrades" type="button" class="glass-pill px-3 py-1 rounded-full flex items-center gap-1.5 text-[11px] leading-none font-medium text-white/95 whitespace-nowrap active:scale-95 transition">
+              <svg class="w-3 h-3 text-[#f5d38c] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
               </svg>
               <span>Улучшения</span>
               <span id="upgrades-btn-boost-tag" class="hidden px-1.5 py-0.5 rounded-full bg-amber-300/20 text-[#f5d38c] text-[10px] font-semibold">x5</span>
             </button>
 
-            <button id="btn-edit-date" type="button" class="glass-pill px-4 py-1.5 rounded-full flex items-center gap-2 text-xs font-medium text-white/90 active:scale-95 transition">
-              <svg class="w-3.5 h-3.5 text-white/65 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <button id="btn-edit-date" type="button" class="glass-pill px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] leading-none font-medium text-white/90 whitespace-nowrap max-w-full overflow-hidden active:scale-95 transition">
+              <svg class="w-3 h-3 text-white/65 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="5" width="18" height="16" rx="3" />
                 <path d="M16 3v4M8 3v4M3 10h18" />
               </svg>
-              <span id="relationship-duration-text">Вместе с сегодняшнего дня</span>
+              <span id="relationship-duration-text" class="whitespace-nowrap truncate">Вместе с сегодняшнего дня</span>
             </button>
           </div>
+
+          <!-- Circular Breakup Button (Bottom-Left Corner of Couple Widget) -->
+          <button id="btn-open-breakup" type="button" aria-label="Разорвать пару" title="Разорвать пару" class="absolute bottom-3.5 left-3.5 w-10 h-10 rounded-full glass-btn flex items-center justify-center text-rose-300/80 active:scale-95 transition">
+            <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20.5C12 20.5 4 15.2 4 9.2C4 6.5 6.1 4.5 8.7 4.5C10.3 4.5 11.4 5.3 12 6.5C12.6 5.3 13.7 4.5 15.3 4.5C17.9 4.5 20 6.5 20 9.2C20 15.2 12 20.5 12 20.5Z" />
+              <path d="M12 6.5l-1.8 4.2 3.2 1.8-1.4 4" />
+            </svg>
+          </button>
 
           <!-- Circular Wish Shop Button (Bottom-Right Corner of Couple Widget) -->
           <button id="btn-open-wish-shop" type="button" aria-label="Магазин желаний" class="absolute bottom-3.5 right-3.5 w-10 h-10 rounded-full glass-btn flex items-center justify-center text-[#f3b5c4] active:scale-95 transition">
@@ -1809,6 +1827,40 @@
   </div>
 
   <!-- ========================================================================
+       BOTTOM SHEET 7: BREAK UP PAIR CONFIRMATION
+       ======================================================================== -->
+  <div id="sheet-breakup" class="sheet-backdrop fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end justify-center">
+    <div class="sheet-panel w-full max-w-[440px] glass-card-elevated rounded-t-[30px] p-5 border-b-0">
+      <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-4"></div>
+
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-base font-semibold text-white">Разорвать пару</h2>
+        <button type="button" data-close-sheet="sheet-breakup" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/75 active:scale-95">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p id="breakup-desc" class="text-xs text-white/65 leading-relaxed mb-4">
+        Выбери действие: один из участников будет полностью удалён из пары, а на его место сможет зайти другой человек по этому же коду.
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="btn-breakup-partner" type="button" class="hidden w-full py-3.5 px-4 rounded-2xl bg-rose-500/15 border border-rose-400/25 text-xs font-semibold text-rose-200 active:scale-[0.98] transition">
+          Удалить партнёра и освободить место
+        </button>
+        <button id="btn-breakup-self" type="button" class="w-full py-3.5 px-4 rounded-2xl bg-rose-500/15 border border-rose-400/25 text-xs font-semibold text-rose-200 active:scale-[0.98] transition">
+          Выйти из пары
+        </button>
+        <button type="button" data-close-sheet="sheet-breakup" class="w-full py-3 rounded-2xl glass-btn text-xs font-medium text-white/80">
+          Отмена
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
        APPLICATION SCRIPT — CLEAN REWRITE FROM SCRATCH
        ======================================================================== -->
   <script type="module">
@@ -2118,13 +2170,27 @@
     const tg = window.Telegram?.WebApp || null;
     const isInsideTelegram = Boolean(tg && tg.platform && tg.platform !== "unknown");
 
+    function requestTelegramFullscreen() {
+      if (!tg || !isInsideTelegram) return;
+      try {
+        if (typeof tg.requestFullscreen === "function" && !tg.isFullscreen) {
+          tg.requestFullscreen();
+        }
+      } catch (err) {
+        console.warn("Telegram requestFullscreen warning:", err);
+      }
+    }
+
     if (tg) {
       try {
         tg.ready();
         tg.expand();
+        requestTelegramFullscreen();
+        tg.lockOrientation?.();
         tg.disableVerticalSwipes?.();
         tg.setHeaderColor?.("#0e101c");
         tg.setBackgroundColor?.("#0e101c");
+        tg.setBottomBarColor?.("#0e101c");
       } catch (err) {
         console.warn("Telegram WebApp init warning:", err);
       }
@@ -2900,6 +2966,154 @@
     /* ========================================================================
        9. SCREEN 3: DASHBOARD & REAL-TIME SYNC
        ======================================================================== */
+    function cleanupDashboardSession() {
+      if (state.unsubPair) {
+        state.unsubPair();
+        state.unsubPair = null;
+      }
+      if (state.petTicker) {
+        clearInterval(state.petTicker);
+        state.petTicker = null;
+      }
+      if (state.autoClickTicker) {
+        clearInterval(state.autoClickTicker);
+        state.autoClickTicker = null;
+      }
+      if (state.syncTicker) {
+        clearInterval(state.syncTicker);
+        state.syncTicker = null;
+      }
+      state.pair = null;
+      state.hasSyncedProfile = false;
+      state.shownDeathForAdoptedAt = null;
+      state.activeTab = "home";
+      document.body.classList.remove("in-pet-room");
+      document.querySelectorAll(".tab-item").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === "home");
+      });
+      document.querySelectorAll(".tab-panel").forEach((panel) => {
+        panel.classList.toggle("active", panel.id === "tab-home");
+      });
+      ["sheet-breakup", "sheet-economy", "sheet-upgrades", "sheet-date", "sheet-pet-death"].forEach(closeSheet);
+      closePetShop();
+      closeWishShop();
+      resetPendingSync();
+    }
+
+    function resetAuthScreenUI() {
+      state.generatedCode = null;
+      document.getElementById("create-initial")?.classList.remove("hidden");
+      document.getElementById("create-ready")?.classList.add("hidden");
+
+      const genBtn = document.getElementById("btn-generate-code");
+      if (genBtn) {
+        genBtn.disabled = false;
+        genBtn.textContent = "Создать код приглашения";
+      }
+
+      const joinBtn = document.getElementById("btn-join-couple");
+      if (joinBtn) {
+        joinBtn.disabled = false;
+        joinBtn.textContent = "Подключиться к паре";
+      }
+
+      document.querySelectorAll(".otp-cell").forEach((cell) => {
+        cell.value = "";
+      });
+      document.getElementById("join-error")?.classList.add("hidden");
+      updateAuthButtonsState();
+    }
+
+    function openBreakupSheet() {
+      const pair = getEffectivePair();
+      if (!pair) return;
+
+      const myId = state.tgUser.tgId;
+      const partnersList = Object.values(pair.partners || {});
+      const other = partnersList.find((p) => p.tgId !== myId) || null;
+
+      const descEl = document.getElementById("breakup-desc");
+      const btnPartner = document.getElementById("btn-breakup-partner");
+      const btnSelf = document.getElementById("btn-breakup-self");
+
+      btnPartner.disabled = false;
+      btnSelf.disabled = false;
+
+      if (other) {
+        descEl.textContent =
+          `Можно полностью удалить ${other.firstName} из пары (код ${pair.code} останется, и на это место сможет зайти другой человек) или выйти самостоятельно.`;
+        btnPartner.textContent = `Удалить ${other.firstName} из пары`;
+        btnPartner.classList.remove("hidden");
+        btnSelf.textContent = "Выйти из пары самому";
+      } else {
+        descEl.textContent =
+          "Сейчас в паре только ты. При разрыве пара будет полностью удалена, и ты вернёшься на экран создания или входа по коду.";
+        btnPartner.classList.add("hidden");
+        btnSelf.textContent = "Удалить пару и выйти";
+      }
+
+      openSheet("sheet-breakup");
+    }
+
+    async function handleBreakupPair(mode) {
+      if (!state.pair?.code) return;
+      const pairCode = state.pair.code;
+      const myId = state.tgUser.tgId;
+      const partnersList = Object.values(state.pair.partners || {});
+      const other = partnersList.find((p) => p.tgId !== myId) || null;
+      const targetId = mode === "partner" && other ? other.tgId : myId;
+
+      const btnPartner = document.getElementById("btn-breakup-partner");
+      const btnSelf = document.getElementById("btn-breakup-self");
+      btnPartner.disabled = true;
+      btnSelf.disabled = true;
+
+      try {
+        await flushPendingSync();
+
+        await dbApi.transaction(`pairs/${pairCode}`, (current) => {
+          if (!current) return null;
+          const nextPartners = { ...(current.partners || {}) };
+          delete nextPartners[targetId];
+
+          const remainingIds = Object.keys(nextPartners);
+          if (remainingIds.length === 0) {
+            return null;
+          }
+
+          return {
+            ...current,
+            status: "waiting",
+            partner1Id: remainingIds[0],
+            partner2Id: "",
+            partnerIds: remainingIds,
+            partners: nextPartners
+          };
+        });
+
+        closeSheet("sheet-breakup");
+        haptic.notification("success");
+
+        if (targetId === myId) {
+          cleanupDashboardSession();
+          await clearUserSession(myId);
+          state.dbUser = null;
+          resetAuthScreenUI();
+          showToast("Ты вышел из пары. Свободное место открыто для входа.", "info");
+          switchScreen("screen-auth");
+        } else {
+          showToast(`${other.firstName} удалён(а) из пары. Место свободно для входа.`, "info");
+        }
+      } catch (err) {
+        console.error("Breakup pair error:", err);
+        haptic.notification("error");
+        showToast(formatFirebaseError(err, "Не удалось разорвать пару"), "error");
+      } finally {
+        btnPartner.disabled = false;
+        btnSelf.disabled = false;
+      }
+    }
+
     async function syncMyProfileToPair(pairCode, pairData) {
       const u = state.tgUser;
       const partners = pairData.partners || {};
@@ -2957,27 +3171,17 @@
       state.unsubPair = dbApi.subscribe(
         `pairs/${pairCode}`,
         (pairData) => {
-          if (!pairData) {
-            state.pair = null;
-            if (state.unsubPair) {
-              state.unsubPair();
-              state.unsubPair = null;
-            }
-            if (state.petTicker) {
-              clearInterval(state.petTicker);
-              state.petTicker = null;
-            }
-            if (state.autoClickTicker) {
-              clearInterval(state.autoClickTicker);
-              state.autoClickTicker = null;
-            }
-            if (state.syncTicker) {
-              clearInterval(state.syncTicker);
-              state.syncTicker = null;
-            }
-            resetPendingSync();
+          const isRemovedFromPair = Boolean(pairData && (!pairData.partners || !pairData.partners[state.tgUser.tgId]));
+
+          if (!pairData || isRemovedFromPair) {
+            cleanupDashboardSession();
             clearUserSession(state.tgUser.tgId);
-            showToast("Пара не найдена или была удалена", "info");
+            state.dbUser = null;
+            resetAuthScreenUI();
+            showToast(
+              isRemovedFromPair ? "Пара была разорвана — выбери или создай новую" : "Пара не найдена или была удалена",
+              "info"
+            );
             switchScreen("screen-auth");
             return;
           }
@@ -5139,17 +5343,46 @@
        13. EVENT BINDINGS & BOOTSTRAP
        ======================================================================== */
     function setupViewportGuards() {
-      // Sync stable viewport height for iOS/Android WebView & Telegram Mini App
-      const updateAppHeight = () => {
-        const tgHeight = tg?.viewportStableHeight;
+      // Sync stable viewport height & Telegram Fullscreen safe area insets (Bot API 8.0+)
+      const updateAppViewport = () => {
+        const rootStyle = document.documentElement.style;
+        const isFs = Boolean(tg?.isFullscreen);
+        document.body.classList.toggle("is-tg-fullscreen", isFs);
+
+        const tgHeight = isFs
+          ? (tg?.viewportHeight || tg?.viewportStableHeight)
+          : (tg?.viewportStableHeight || tg?.viewportHeight);
         const heightPx = tgHeight && tgHeight > 0 ? `${tgHeight}px` : `${window.innerHeight}px`;
-        document.documentElement.style.setProperty("--app-height", heightPx);
+        rootStyle.setProperty("--app-height", heightPx);
+
+        if (isInsideTelegram && (tg?.safeAreaInset || tg?.contentSafeAreaInset)) {
+          const sys = tg.safeAreaInset || {};
+          const content = tg.contentSafeAreaInset || {};
+          const top = Number(sys.top || 0) + Number(content.top || 0);
+          const bottom = Number(sys.bottom || 0) + Number(content.bottom || 0);
+          const left = Number(sys.left || 0) + Number(content.left || 0);
+          const right = Number(sys.right || 0) + Number(content.right || 0);
+
+          rootStyle.setProperty("--safe-top", `${top}px`);
+          rootStyle.setProperty("--safe-bottom", `${bottom}px`);
+          rootStyle.setProperty("--safe-left", `${left}px`);
+          rootStyle.setProperty("--safe-right", `${right}px`);
+        }
       };
 
-      updateAppHeight();
-      window.addEventListener("resize", updateAppHeight, { passive: true });
-      window.addEventListener("orientationchange", updateAppHeight, { passive: true });
-      tg?.onEvent?.("viewportChanged", updateAppHeight);
+      updateAppViewport();
+      window.addEventListener("resize", updateAppViewport, { passive: true });
+      window.addEventListener("orientationchange", updateAppViewport, { passive: true });
+      tg?.onEvent?.("viewportChanged", updateAppViewport);
+      tg?.onEvent?.("fullscreenChanged", updateAppViewport);
+      tg?.onEvent?.("safeAreaChanged", updateAppViewport);
+      tg?.onEvent?.("contentSafeAreaChanged", updateAppViewport);
+      tg?.onEvent?.("fullscreenFailed", () => {
+        try {
+          tg.expand?.();
+        } catch {}
+        updateAppViewport();
+      });
 
       // Reset residual iOS WebView scroll/zoom shift after keyboard closes
       document.addEventListener(
@@ -5158,7 +5391,7 @@
           if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
             setTimeout(() => {
               window.scrollTo(0, 0);
-              updateAppHeight();
+              updateAppViewport();
             }, 60);
           }
         },
@@ -5286,8 +5519,8 @@
       document.getElementById("btn-share-auth-code").addEventListener("click", () => {
         if (!state.generatedCode) return;
         haptic.selection();
-        const text = `Привет! Давай создадим нашу пару ❤️ Вот мой код приглашения: ${state.generatedCode}`;
-        const url = `https://t.me/share/url?url=${encodeURIComponent("https://t.me")}&text=${encodeURIComponent(text)}`;
+        const text = `Привет! Давай создадим свою пару в [Pairly](https://t.me/MyPairlyBot/pairly) ❤️\nДержи код приглашения: \`${state.generatedCode}\`\n\nПросто нажми на него и он скопируется!`;
+        const url = `https://t.me/share/url?text=${encodeURIComponent(text)}`;
         if (tg?.openTelegramLink) tg.openTelegramLink(url);
         else window.open(url, "_blank");
       });
@@ -5400,6 +5633,11 @@
       document.getElementById("btn-open-wish-shop").addEventListener("click", () => openWishShop("catalog"));
       document.getElementById("btn-close-wish-shop").addEventListener("click", closeWishShop);
 
+      // Breakup Pair events
+      document.getElementById("btn-open-breakup").addEventListener("click", openBreakupSheet);
+      document.getElementById("btn-breakup-partner").addEventListener("click", () => handleBreakupPair("partner"));
+      document.getElementById("btn-breakup-self").addEventListener("click", () => handleBreakupPair("self"));
+
       document.querySelectorAll("#wish-shop-tabbar .shop-tab-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           haptic.selection();
@@ -5459,7 +5697,7 @@
 
         if (savedCode) {
           const pairExists = await dbApi.get(`pairs/${savedCode}`, 6000);
-          if (pairExists) {
+          if (pairExists && pairExists.partners && pairExists.partners[state.tgUser.tgId]) {
             state.dbUser = savedSession;
             enterDashboard(savedCode);
             return;
