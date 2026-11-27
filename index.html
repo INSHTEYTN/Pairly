@@ -5519,10 +5519,15 @@
       document.getElementById("btn-share-auth-code").addEventListener("click", () => {
         if (!state.generatedCode) return;
         haptic.selection();
-        const text = `Привет! Давай создадим свою пару в [Pairly](https://t.me/MyPairlyBot/pairly) ❤️\nДержи код приглашения: \`${state.generatedCode}\`\n\nПросто нажми на него и он скопируется!`;
-        const url = `https://t.me/share/url?text=${encodeURIComponent(text)}`;
-        if (tg?.openTelegramLink) tg.openTelegramLink(url);
-        else window.open(url, "_blank");
+        const appUrl = "https://t.me/MyPairlyBot/pairly";
+        const text = `Привет! Давай создадим свою пару в [Pairly](${appUrl}) ❤️\nДержи код приглашения: \`${state.generatedCode}\`\n\nПросто нажми на него и он скопируется!`;
+        // Параметр url= обязателен для t.me/share/url, иначе Telegram открывает ссылку в браузере вместо окна выбора чатов
+        const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(appUrl)}&text=${encodeURIComponent(text)}`;
+        if (typeof tg?.openTelegramLink === "function") {
+          tg.openTelegramLink(shareUrl);
+        } else {
+          window.open(shareUrl, "_blank");
+        }
       });
 
       document.getElementById("btn-enter-waiting").addEventListener("click", () => {
